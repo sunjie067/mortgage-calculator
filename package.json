@@ -1,0 +1,17 @@
+{
+  "name": "mortgage-calculator",
+  "version": "1.0.0",
+  "description": "US Mortgage Calculator - Calculate home loan payments by city",
+  "main": "index.html",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "mortgage",
+    "calculator",
+    "home-loan",
+    "real-estate"
+  ],
+  "author": "",
+  "license": "MIT"
+}

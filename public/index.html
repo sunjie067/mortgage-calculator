@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Free mortgage calculator for major US cities. Calculate monthly payments, total interest, and compare mortgage options with city-specific property tax rates.">
+    <meta name="keywords" content="mortgage calculator, home loan calculator, mortgage payment, property tax, US cities">
+    <title>US Mortgage Calculator - Calculate Home Loan Payments by City</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Ad Space - Top Banner -->
+    <div class="ad-space ad-top">
+        <div class="ad-placeholder">Advertisement - 728x90</div>
+    </div>
+
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <h1>🏠 US Mortgage Calculator</h1>
+                <p class="tagline">Calculate Your Home Loan Payments by City</p>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <!-- Sidebar Ad -->
+        <aside class="ad-sidebar-left">
+            <div class="ad-placeholder ad-vertical">Ad<br>160x600</div>
+        </aside>
+
+        <div class="content">
+            <!-- City Selector -->
+            <section class="city-selector" id="citySelector">
+                <h2>Select Your City</h2>
+                <div class="city-grid" id="cityGrid">
+                    <!-- Cities will be populated by JavaScript -->
+                </div>
+            </section>
+
+            <!-- Calculator Section -->
+            <section class="calculator-section" id="calculatorSection" style="display: none;">
+                <div class="calculator-header">
+                    <h2 id="cityTitle">Mortgage Calculator</h2>
+                    <button class="btn-change-city" id="changeCityBtn">Change City</button>
+                </div>
+
+                <div class="disclaimer">
+                    <strong>⚠️ Important Disclaimer:</strong> This calculator provides estimates only.
+                    Actual rates, taxes, insurance, and fees vary by lender, credit score, down payment,
+                    and specific property location. Always consult with a licensed mortgage professional
+                    for accurate quotes. Data sources: Zillow, Tax-Rates.org, Freddie Mac. Last updated: January 2025.
+                </div>
+
+                <div class="calculator-layout">
+                    <!-- Input Form -->
+                    <div class="calculator-form">
+                        <h3>Loan Details</h3>
+
+                        <div class="form-group">
+                            <label for="homePrice">Home Price</label>
+                            <div class="input-wrapper">
+                                <span class="input-prefix">$</span>
+                                <input type="number" id="homePrice" value="400000" min="0" step="1000">
+                            </div>
+                            <small class="help-text">Median home price: <span id="medianPrice">$400,000</span></small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="downPayment">Down Payment</label>
+                            <div class="input-wrapper">
+                                <span class="input-prefix">$</span>
+                                <input type="number" id="downPayment" value="80000" min="0" step="1000">
+                            </div>
+                            <div class="slider-wrapper">
+                                <input type="range" id="downPaymentPercent" min="0" max="50" value="20" step="1">
+                                <span class="slider-value"><span id="downPaymentPercentValue">20</span>%</span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="loanTerm">Loan Term</label>
+                            <select id="loanTerm">
+                                <option value="15">15 years</option>
+                                <option value="30" selected>30 years</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="interestRate">Interest Rate</label>
+                            <div class="input-wrapper">
+                                <input type="number" id="interestRate" value="6.5" min="0" max="20" step="0.01">
+                                <span class="input-suffix">%</span>
+                            </div>
+                            <small class="help-text">Current average: 6.5% - 7.0%</small>
+                        </div>
+
+                        <h3 class="section-title">Additional Costs</h3>
+
+                        <div class="form-group">
+                            <label for="propertyTax">Annual Property Tax</label>
+                            <div class="input-wrapper">
+                                <span class="input-prefix">$</span>
+                                <input type="number" id="propertyTax" value="6880" min="0" step="100">
+                            </div>
+                            <small class="help-text">Tax rate: <span id="taxRate">1.72%</span></small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="homeInsurance">Annual Home Insurance</label>
+                            <div class="input-wrapper">
+                                <span class="input-prefix">$</span>
+                                <input type="number" id="homeInsurance" value="1200" min="0" step="100">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="hoaFees">Monthly HOA Fees</label>
+                            <div class="input-wrapper">
+                                <span class="input-prefix">$</span>
+                                <input type="number" id="hoaFees" value="0" min="0" step="10">
+                            </div>
+                        </div>
+
+                        <div class="form-group checkbox-group">
+                            <label>
+                                <input type="checkbox" id="includePMI" checked>
+                                Include PMI (if down payment < 20%)
+                            </label>
+                            <small class="help-text">PMI typically 0.5% - 1% of loan amount annually</small>
+                        </div>
+
+                        <button class="btn-calculate" id="calculateBtn">Calculate Payment</button>
+                    </div>
+
+                    <!-- Results -->
+                    <div class="calculator-results">
+                        <h3>Monthly Payment Breakdown</h3>
+
+                        <div class="result-card result-primary">
+                            <div class="result-label">Total Monthly Payment</div>
+                            <div class="result-value" id="totalPayment">$0</div>
+                        </div>
+
+                        <div class="result-breakdown">
+                            <div class="result-item">
+                                <span class="result-item-label">Principal & Interest</span>
+                                <span class="result-item-value" id="principalInterest">$0</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-item-label">Property Tax</span>
+                                <span class="result-item-value" id="monthlyTax">$0</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-item-label">Home Insurance</span>
+                                <span class="result-item-value" id="monthlyInsurance">$0</span>
+                            </div>
+                            <div class="result-item" id="pmiRow" style="display: none;">
+                                <span class="result-item-label">PMI</span>
+                                <span class="result-item-value" id="monthlyPMI">$0</span>
+                            </div>
+                            <div class="result-item" id="hoaRow" style="display: none;">
+                                <span class="result-item-label">HOA Fees</span>
+                                <span class="result-item-value" id="monthlyHOA">$0</span>
+                            </div>
+                        </div>
+
+                        <div class="result-summary">
+                            <h4>Loan Summary</h4>
+                            <div class="summary-grid">
+                                <div class="summary-item">
+                                    <div class="summary-label">Loan Amount</div>
+                                    <div class="summary-value" id="loanAmount">$0</div>
+                                </div>
+                                <div class="summary-item">
+                                    <div class="summary-label">Total Interest</div>
+                                    <div class="summary-value" id="totalInterest">$0</div>
+                                </div>
+                                <div class="summary-item">
+                                    <div class="summary-label">Total Cost</div>
+                                    <div class="summary-value" id="totalCost">$0</div>
+                                </div>
+                                <div class="summary-item">
+                                    <div class="summary-label">Payoff Date</div>
+                                    <div class="summary-value" id="payoffDate">-</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Ad Space -->
+                        <div class="ad-space ad-result">
+                            <div class="ad-placeholder">Advertisement - 300x250</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Amortization Schedule -->
+                <div class="amortization-section">
+                    <h3>Amortization Schedule</h3>
+                    <div class="amortization-tabs">
+                        <button class="tab-btn active" data-view="yearly">Yearly</button>
+                        <button class="tab-btn" data-view="monthly">Monthly</button>
+                    </div>
+                    <div class="table-wrapper">
+                        <table class="amortization-table" id="amortizationTable">
+                            <thead>
+                                <tr>
+                                    <th>Year</th>
+                                    <th>Principal Paid</th>
+                                    <th>Interest Paid</th>
+                                    <th>Remaining Balance</th>
+                                </tr>
+                            </thead>
+                            <tbody id="amortizationBody">
+                                <!-- Populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Ad Space - Bottom -->
+                <div class="ad-space ad-bottom">
+                    <div class="ad-placeholder">Advertisement - 728x90</div>
+                </div>
+            </section>
+
+            <!-- Info Section -->
+            <section class="info-section">
+                <h2>How to Use This Mortgage Calculator</h2>
+                <div class="info-grid">
+                    <div class="info-card">
+                        <h3>1. Select Your City</h3>
+                        <p>Choose from 15 major US cities to get location-specific property tax rates and median home prices.</p>
+                    </div>
+                    <div class="info-card">
+                        <h3>2. Enter Loan Details</h3>
+                        <p>Input your home price, down payment, loan term, and interest rate. Adjust the pre-filled values based on your situation.</p>
+                    </div>
+                    <div class="info-card">
+                        <h3>3. Add Extra Costs</h3>
+                        <p>Include property tax, home insurance, HOA fees, and PMI for a complete monthly payment estimate.</p>
+                    </div>
+                    <div class="info-card">
+                        <h3>4. Review Results</h3>
+                        <p>See your monthly payment breakdown, total interest, and full amortization schedule.</p>
+                    </div>
+                </div>
+
+                <h2>Understanding Mortgage Payments</h2>
+                <div class="faq">
+                    <div class="faq-item">
+                        <h3>What is included in a mortgage payment?</h3>
+                        <p>A typical mortgage payment includes Principal & Interest (P&I), Property Taxes, Home Insurance, and potentially PMI and HOA fees. This is often called PITI (Principal, Interest, Taxes, Insurance).</p>
+                    </div>
+                    <div class="faq-item">
+                        <h3>What is PMI?</h3>
+                        <p>Private Mortgage Insurance (PMI) is required when your down payment is less than 20% of the home price. It typically costs 0.5% to 1% of the loan amount annually and can be removed once you reach 20% equity.</p>
+                    </div>
+                    <div class="faq-item">
+                        <h3>How do property taxes vary by city?</h3>
+                        <p>Property tax rates vary significantly across US cities, ranging from under 0.5% to over 2% of home value annually. This calculator uses city-specific average rates, but actual rates depend on your exact location and property.</p>
+                    </div>
+                    <div class="faq-item">
+                        <h3>Should I choose a 15-year or 30-year mortgage?</h3>
+                        <p>A 15-year mortgage has higher monthly payments but lower total interest. A 30-year mortgage has lower monthly payments but higher total interest. Choose based on your budget and financial goals.</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Sidebar Ad -->
+        <aside class="ad-sidebar-right">
+            <div class="ad-placeholder ad-vertical">Ad<br>160x600</div>
+        </aside>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 US Mortgage Calculator. All rights reserved.</p>
+            <p class="footer-disclaimer">This tool is for educational purposes only. Consult a licensed mortgage professional for personalized advice.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
